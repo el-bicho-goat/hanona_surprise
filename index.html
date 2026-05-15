@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى أغلى ما أملك | Hanona 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:ital,wght@1,700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root { --pink: #ffb7c5; --dark-pink: #f6416c; --gold: #d4af37; }
+        body, html { margin: 0; padding: 0; min-height: 100vh; background: #fffafa; font-family: 'Cairo', sans-serif; overflow-x: hidden; }
+
+        /* شاشة الكيكة */
+        #intro {
+            position: fixed; inset: 0; background: var(--pink); z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: 1.5s;
+        }
+        .cake { position: relative; width: 160px; height: 90px; background: white; border-radius: 10px 10px 0 0; cursor: pointer; }
+        .candle { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); width: 8px; height: 35px; background: var(--dark-pink); }
+        .flame { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 12px; height: 20px; background: gold; border-radius: 50% 50% 20% 20%; box-shadow: 0 0 15px gold; animation: flicker 0.1s infinite; }
+        @keyframes flicker { 50% { transform: translateX(-50%) scale(1.1); } }
+        
+        /* الكتاب 3D */
+        .book-container { display: none; perspective: 1500px; margin: 50px auto; width: 300px; height: 400px; opacity: 0; transition: 2s; }
+        .book { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1.5s; cursor: pointer; }
+        .book.open { transform: rotateY(-180deg); }
+        
+        .page { position: absolute; width: 100%; height: 100%; top: 0; left: 0; background: white; border-radius: 0 15px 15px 0; border: 1px solid #ddd; backface-visibility: hidden; transform-origin: left; transition: transform 1.5s; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; box-shadow: 5px 5px 20px rgba(0,0,0,0.1); }
+        .cover { background: var(--dark-pink); color: white; z-index: 2; transform-origin: left; }
+        .back-cover { background: white; transform: rotateY(180deg); z-index: 1; overflow: hidden; }
+        
+        .book img { width: 90%; border-radius: 10px; border: 3px solid var(--pink); margin: 10px 0; }
+        
+        /* النصوص */
+        .content-wrapper { display: none; padding: 20px; text-align: center; }
+        .love-letter { font-family: 'Amiri', serif; font-size: 1.4rem; line-height: 2.2; color: #444; max-width: 700px; margin: 0 auto; text-shadow: 1px 1px 1px rgba(0,0,0,0.05); }
+        .final-wish { font-size: 2.5rem; color: var(--gold); margin-top: 50px; font-weight: bold; opacity: 0; transition: 2s; }
+        
+        .btn-open { margin: 20px 0; padding: 10px 25px; background: white; color: var(--dark-pink); border: none; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .visible { display: block !important; opacity: 1 !important; }
+    </style>
+</head>
+<body>
+
+    <div id="intro" onclick="startExperience()">
+        <div class="cake"><div class="candle"><div class="flame" id="flame"></div></div></div>
+        <h2 style="color: white; margin-top: 40px;">انفخي الشمعة يا حنونة.. ✨</h2>
+    </div>
+
+    <div class="content-wrapper" id="main-ui">
+        <div class="love-letter">
+            يا حنونة القلب والروح ❤️<br>
+            في يوم ميلادك، حبيت أهاديكي بحاجة تفضل معاكي، حاجة تشبهك في تفاصيلها وفي سحرها. 
+            كل ثانية بتعدي وانتي في حياتي هي مكسب حقيقي ليا، وانتي الضحكة الوحيدة اللي بتهون عليا أي تعب في الدنيا.
+            انتي مش مجرد حبيبة، انتي دكتورتي، وسندي، وبنوتي اللي بخاف عليها من الهوا، وصاحبتي اللي بلاقي نفسي معاها من غير تصنع. 
+            وجودك بيخلي الدنيا ليها لون تاني، وصوتك هو الموسيقى اللي قلبي بيحب يسمعها دايماً عشان يطمن. 
+            عارف إن الكلام قليل قدام اللي حاسه، بس كل حرف هنا طالع من قلبي عشان أشوف اللمعة اللي في عينيكي. 
+            يخليكي ليا يا أغلى من روحي، ونفضل سوا العمر كله، سند لبعض وقوة لبعض، ونكبر ونحقق كل أحلامنا مع بعض خطوة بخطوة. ❤️🎂
+        </div>
+
+        <h3 style="color: var(--dark-pink); margin-top: 40px;">افتحي الكتاب.. 📖</h3>
+        
+        <div class="book-container" id="bookCont">
+            <div class="book" id="myBook" onclick="openBook()">
+                <div class="page cover">
+                    <h2 style="font-family: 'Dancing Script'; font-size: 3rem;">I Love You</h2>
+                    <button class="btn-open">اضغطي لفتح الكتاب</button>
+                </div>
+                <div class="page back-cover">
+                    <img src="https://i.ibb.co/394K9ksQ/BA0689-DC-EC4-A-4-D2-C-89-B3-3-A703-A5-A1-F02.jpg">
+                    <img src="https://i.ibb.co/nsLK0rw5/IMG-5452.jpg">
+                </div>
+            </div>
+        </div>
+
+        <div class="final-wish" id="finalText">كل عام وانتي بخير يقلبي ❤️</div>
+    </div>
+
+    <audio id="audio" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        function startExperience() {
+            const flame = document.getElementById('flame');
+            const intro = document.getElementById('intro');
+            const audio = document.getElementById('audio');
+            const main = document.getElementById('main-ui');
+            const book = document.getElementById('bookCont');
+
+            // 1. إطفاء الشمعة
+            flame.style.display = 'none';
+            
+            // 2. تشغيل الأغنية فوراً
+            setTimeout(() => { audio.play(); }, 500);
+
+            // 3. انتقال للمحتوى بعد 3 ثواني
+            setTimeout(() => {
+                intro.style.opacity = '0';
+                setTimeout(() => {
+                    intro.style.display = 'none';
+                    main.style.display = 'block';
+                    book.classList.add('visible');
+                    
+                    confetti({
+                        particleCount: 150,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#ffb7c5', '#f6416c', '#d4af37']
+                    });
+                }, 1000);
+            }, 3000);
+        }
+
+        function openBook() {
+            const book = document.getElementById('myBook');
+            const finalText = document.getElementById('finalText');
+            
+            book.classList.toggle('open');
+            
+            // إظهار جملة النهاية بعد فتح الكتاب
+            setTimeout(() => {
+                finalText.classList.add('visible');
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
